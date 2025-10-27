@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15
+    container_name: crm-db
+    restart: always
+    environment:
+      POSTGRES_USER: username
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: bottlecrm
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  app:
+    build: .
+    container_name: crm-app
+    restart: always
+    depends_on:
+      - db
+    ports:
+      - "3000:3000"
+      - "3001:3001"
+    environment:
+      DATABASE_URL: "postgresql://username:password@db:5432/bottlecrm?schema=public"
+      GOOGLE_CLIENT_ID: "your-google-client-id-here"
+      GOOGLE_CLIENT_SECRET: "your-google-client-secret-here"
+      GOOGLE_LOGIN_DOMAIN: "http://localhost:3000"
+      API_PORT: 3001
+      JWT_SECRET: "your-super-secure-jwt-secret-key-change-this-in-production"
+      JWT_EXPIRES_IN: "24h"
+      FRONTEND_URL: "http://localhost:3000"
+      ENABLE_REQUEST_LOGGING: "true"
+      LOG_REQUEST_BODY: "false"
+      LOG_RESPONSE_BODY: "false"
+      NODE_ENV: "production"
+      ALLOW_DEV_LOGIN: "true"
+    command: sh -c "npx prisma migrate deploy && node server.js & node build"
+
+volumes:
+  postgres_data:

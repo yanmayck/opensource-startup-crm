@@ -93,15 +93,49 @@ export async function load({ url, cookies }) {
     }
   }
 
-  const google_login_url = (
-    'https://accounts.google.com/o/oauth2/auth?client_id=' +
-    env.GOOGLE_CLIENT_ID +
-    '&response_type=code' +
-    '&scope=https://www.googleapis.com/auth/userinfo.profile ' +
-    'https://www.googleapis.com/auth/userinfo.email' +
-    '&redirect_uri=' + redirect_uri +
-    '&state=google'
-  )
-
-  return { google_url: google_login_url }
+  return {
+    google_url: google_login_url,
+    isDevLoginEnabled: env.ALLOW_DEV_LOGIN === 'true'
+  }
 }
+
+export const actions = {
+	default: async ({ request, cookies }) => {
+		if (env.ALLOW_DEV_LOGIN !== 'true') {
+			return;
+		}
+
+		const data = await request.formData();
+		const email = data.get('email');
+
+		if (!email) {
+			return;
+		}
+
+		const session_id = uuidv4();
+
+		await prisma.user.upsert({
+			where: { email: email },
+			update: {
+				session_id: session_id,
+				lastLogin: new Date()
+			},
+			create: {
+				email: email,
+				name: 'Dev User',
+				user_id: uuidv4(),
+				session_id: session_id
+			}
+		});
+
+		await cookies.set('session', session_id, {
+			path: '/',
+			httpOnly: true,
+			sameSite: 'strict',
+			secure: env.NODE_ENV === 'production',
+			maxAge: 60 * 60 * 24 * 7 // one week
+		});
+
+		throw redirect(307, '/bounce');
+	}
+};

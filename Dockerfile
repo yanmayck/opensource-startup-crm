@@ -4,11 +4,10 @@ FROM node:22-alpine AS builder
 WORKDIR /app
 COPY package.json pnpm-lock.yaml ./
 # Install pnpm using the official installation script
-RUN wget -qO- https://get.pnpm.io/install.sh | sh - && \
-    export PATH="/root/.local/share/pnpm:$PATH" && \
-    pnpm install --frozen-lockfile
+RUN npm install -g pnpm
+RUN pnpm install --frozen-lockfile
 COPY . .
-RUN export PATH="/root/.local/share/pnpm:$PATH" && pnpm run build && npx prisma generate
+RUN npx prisma generate && pnpm run build
 
 FROM node:22-alpine
 WORKDIR /app

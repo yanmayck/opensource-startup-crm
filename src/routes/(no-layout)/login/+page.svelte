@@ -210,6 +210,17 @@
                                         </a>
                                     </div>
 
+									<!-- Dev Login Form -->
+									{#if data.isDevLoginEnabled}
+									<div class="my-4 text-center text-xs text-gray-500">OR</div>
+									<form method="POST">
+										<input type="email" name="email" placeholder="Enter your email" required class="w-full px-4 py-3 border border-gray-300 rounded-lg mb-3 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+										<button type="submit" class="w-full bg-gray-700 hover:bg-gray-800 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-300">
+											Login as Dev
+										</button>
+									</form>
+									{/if}
+
                                     <!-- Security Notice -->
                                     <div class="mt-6 text-center" in:fade="{{ duration: 600, delay: 700 }}">
                                         <div class="flex items-center justify-center text-xs text-gray-500 mb-3">
